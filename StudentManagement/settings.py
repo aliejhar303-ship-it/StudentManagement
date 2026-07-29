@@ -26,11 +26,8 @@ SECRET_KEY = 'django-insecure-tsa=+ir6)aznqfm39jfs&j9_0$nyiw-$pix0yvd^)gt@gn&mi$
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = [
-    "studentmanagement-ci5f.onrender.com",
-    "localhost",
-    "127.0.0.1",
-]
+ALLOWED_HOSTS = ["*"]
+
 
 
 # Application definition
