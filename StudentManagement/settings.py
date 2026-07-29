@@ -27,11 +27,10 @@ SECRET_KEY = 'django-insecure-tsa=+ir6)aznqfm39jfs&j9_0$nyiw-$pix0yvd^)gt@gn&mi$
 DEBUG = True
 
 ALLOWED_HOSTS = [
-"studentmanagement-ktft.onrender.com",
-     "localhost",
-     "127.0.0.1",
-     ".vercel.app",
-    ]
+    "studentmanagement-ci5f.onrender.com",
+    "localhost",
+    "127.0.0.1",
+]
 
 
 # Application definition
