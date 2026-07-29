@@ -1,0 +1,334 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student List</title>
+</head>
+<body>
+    <h1>Student List</h1>
+    
+    <a href="{% url 'add_student'%}">Add Student</a>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Student List</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(-45deg,#4facfe,#00f2fe,#43e97b,#38f9d7);
+    background-size:400% 400%;
+    animation:bg 10s ease infinite;
+    padding:40px;
+}
+
+@keyframes bg{
+
+0%{
+background-position:0% 50%;
+}
+
+50%{
+background-position:100% 50%;
+}
+
+100%{
+background-position:0% 50%;
+}
+
+}
+
+.container{
+
+max-width:1200px;
+margin:auto;
+background:#fff;
+padding:30px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.3);
+animation:show .8s;
+
+}
+
+@keyframes show{
+
+from{
+opacity:0;
+transform:translateY(30px);
+}
+
+to{
+opacity:1;
+transform:translateY(0);
+}
+
+}
+
+h1{
+
+text-align:center;
+margin-bottom:25px;
+color:#333;
+
+}
+
+.top{
+
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+flex-wrap:wrap;
+gap:15px;
+
+}
+
+.search{
+
+width:300px;
+padding:12px;
+border-radius:8px;
+border:2px solid #ddd;
+outline:none;
+
+}
+
+.search:focus{
+
+border-color:#00bcd4;
+
+}
+
+.add{
+
+background:#00bcd4;
+color:white;
+padding:12px 18px;
+text-decoration:none;
+border-radius:8px;
+transition:.3s;
+
+}
+
+.add:hover{
+
+background:#0097a7;
+
+}
+
+table{
+
+width:100%;
+border-collapse:collapse;
+
+}
+
+table th{
+
+background:#00bcd4;
+color:white;
+padding:15px;
+
+}
+
+table td{
+
+padding:12px;
+text-align:center;
+border-bottom:1px solid #ddd;
+
+}
+
+tr:hover{
+
+background:#f4f4f4;
+
+}
+
+.edit{
+
+background:green;
+color:white;
+padding:8px 12px;
+border-radius:6px;
+text-decoration:none;
+
+}
+
+.delete{
+
+background:red;
+color:white;
+padding:8px 12px;
+border-radius:6px;
+text-decoration:none;
+
+}
+
+@media(max-width:768px){
+
+table{
+
+display:block;
+overflow-x:auto;
+
+}
+
+.search{
+
+width:100%;
+
+}
+
+.top{
+
+flex-direction:column;
+
+}
+.stats{
+    display:flex;
+    justify-content:center;
+    margin-bottom:20px;
+}
+
+.card{
+    background:#00bcd4;
+    color:white;
+    padding:15px 30px;
+    border-radius:12px;
+    font-size:22px;
+    font-weight:bold;
+    box-shadow:0 8px 20px rgba(0,0,0,.2);
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+    {% if messages %}
+        {% for message in messages %}
+        <div style="background-color: #4caf50; color: white; padding: 12px; margin-bottom: 15px; border-radius: 5px; text-align: center;">
+            {{ message }}
+
+        </div>
+        {% endfor %}
+    {% endif %}
+
+<h1>Student List</h1>
+<div class="stats">
+    <div class="card">
+        👨‍🎓 Total Students: {{ total_students }}
+    </div>
+</div>
+
+<div class="top">
+
+<form method="GET">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Search Student..."
+        class="search"
+        value="{{ search }}">
+    <input type="submit" value="Search" class="add">
+</form>
+
+<a href="{% url 'add_student' %}" class="add">
+    + Add Student
+</a>
+
+</div>
+
+<table>
+
+<tr>
+
+<th>ID</th>
+<th>Name</th>
+<th>Age</th>
+<th>Phone</th>
+<th>Course</th>
+<th>Address</th>
+<th>Action</th>
+
+</tr>
+
+{% for student in students %}
+
+<tr>
+
+<td>{{ student.id }}</td>
+<td>{{ student.name }}</td>
+<td>{{ student.age }}</td>
+<td>{{ student.phone }}</td>
+<td>{{ student.course }}</td>
+<td>{{ student.address }}</td>
+
+<td>
+
+<a href="{% url 'edit_student' student.id %}" class="edit">Edit</a>
+<form action="{% url 'delete_student' student.id %}" method="POST" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit" class="delete"
+        onclick="return confirm('Delete this student?')">
+        Delete
+    </button>
+</form>
+
+</td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+
+<td colspan="7">
+
+No Student Found
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+<div style="text-align:center;margin-top:20px;">
+
+    {% if students.has_previous %}
+        <a href="?page={{ students.previous_page_number }}" class="add">Previous</a>
+    {% endif %}
+
+    <span style="margin:0 15px;font-weight:bold;">
+        Page {{ students.number }} of {{ students.paginator.num_pages }}
+    </span>
+
+    {% if students.has_next %}
+        <a href="?page={{ students.next_page_number }}" class="add">Next</a>
+    {% endif %}
+
+</div>
+</body>
+</html>
