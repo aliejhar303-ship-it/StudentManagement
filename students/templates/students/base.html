@@ -1,0 +1,147 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Student Management System{% endblock %}</title>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Custom CSS Design System -->
+    <link rel="stylesheet" href="{% static 'students/css/style.css' %}">
+    
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Messages Container -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' or message.tags == 'danger' %}fa-circle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="sidebar-brand-text">EduManager</div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="menu-label">Main Navigation</li>
+                <li class="menu-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <a href="{% url 'dashboard' %}">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="menu-item {% if request.resolver_match.url_name == 'student_list' or request.resolver_match.url_name == 'student_detail' %}active{% endif %}">
+                    <a href="{% url 'student_list' %}">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Students Roster</span>
+                    </a>
+                </li>
+
+                <li class="menu-label">Academics & Tests</li>
+                <li class="menu-item {% if request.resolver_match.url_name == 'resource_list' or request.resolver_match.url_name == 'add_resource' %}active{% endif %}">
+                    <a href="{% url 'resource_list' %}">
+                        <i class="fa-solid fa-book-bookmark"></i>
+                        <span>Study Notes & Lectures</span>
+                    </a>
+                </li>
+                <li class="menu-item {% if request.resolver_match.url_name == 'test_list' or request.resolver_match.url_name == 'take_test' %}active{% endif %}">
+                    <a href="{% url 'test_list' %}">
+                        <i class="fa-solid fa-file-signature"></i>
+                        <span>Online Tests & Quizzes</span>
+                    </a>
+                </li>
+
+                {% if request.user.is_staff or request.user.is_superuser %}
+                <li class="menu-label">Administration</li>
+                <li class="menu-item {% if request.resolver_match.url_name == 'staff_list' or request.resolver_match.url_name == 'add_staff' or request.resolver_match.url_name == 'edit_staff' %}active{% endif %}">
+                    <a href="{% url 'staff_list' %}">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span>Staff & Payroll (Admin)</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                <li class="menu-label">System</li>
+                <li class="menu-item">
+                    <a href="{% url 'logout' %}">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span>Sign Out</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="user-avatar" {% if request.user.is_staff or request.user.is_superuser %}style="background: linear-gradient(135deg, #f59e0b, #d97706);"{% endif %}>
+                        {{ request.user.username|make_list|first|upper }}
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name">{{ request.user.username }}</div>
+                        <div class="user-role">
+                            {% if request.user.is_superuser %}
+                            <span style="color: #f59e0b; font-weight: 700;">Super Administrator</span>
+                            {% elif request.user.is_staff %}
+                            <span style="color: #38bdf8; font-weight: 700;">Staff Admin</span>
+                            {% else %}
+                            Enrolled Account
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <header class="top-header">
+                <button class="toggle-sidebar-btn" id="toggleSidebarBtn">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="header-title">
+                    {% block header_title %}Student Portal{% endblock %}
+                </div>
+
+                <div class="header-right">
+                    {% if request.user.is_staff or request.user.is_superuser %}
+                    <span class="badge badge-admin"><i class="fa-solid fa-user-shield"></i> Admin Access</span>
+                    {% endif %}
+                    <a href="{% url 'add_student' %}" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Student</span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Page Main Content -->
+            <main class="page-content">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="{% static 'students/js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

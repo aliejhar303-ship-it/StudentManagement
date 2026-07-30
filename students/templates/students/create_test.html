@@ -1,0 +1,57 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Create Online Test | Admin Portal{% endblock %}
+{% block header_title %}Create Online Test{% endblock %}
+
+{% block content %}
+<div class="page-header-banner">
+    <div class="page-header-title">
+        <h1>Create Online Test</h1>
+        <p>Set up quiz metadata, duration, course, and passing criteria.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'test_list' %}" class="btn btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i> Back to Tests
+        </a>
+    </div>
+</div>
+
+<div class="card form-card">
+    <div class="card-header">
+        <h2><i class="fa-solid fa-file-signature text-primary"></i> Test Details Form</h2>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+
+            <datalist id="course-suggestions">
+                <option value="Computer Science">
+                <option value="Information Technology">
+                <option value="Data Science">
+                <option value="Software Engineering">
+            </datalist>
+
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div class="form-error">
+                    {% for error in field.errors %}
+                    <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div style="display: flex; gap: 12px; margin-top: 28px;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">
+                    <i class="fa-solid fa-arrow-right"></i> Next: Add Test Questions
+                </button>
+                <a href="{% url 'test_list' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

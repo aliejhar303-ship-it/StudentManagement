@@ -1,13 +1,71 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delete Student</title>
-    <link rel="stylesheet" href="{% static 'students/css/style.css' %}">
-</head>
-<body>
-    <a href="{% url 'student_list' %}">Back to Student List</a>
-    
-</body>
-</html>
+{% extends 'students/base.html' %}
+
+{% block title %}Edit Student - {{ student.name }} | Student Management System{% endblock %}
+{% block header_title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="page-header-banner">
+    <div class="page-header-title">
+        <h1>Edit Student Profile</h1>
+        <p>Update enrollment details for {{ student.name }}.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'student_detail' student.id %}" class="btn btn-secondary">
+            <i class="fa-solid fa-eye"></i>
+            <span>View Profile</span>
+        </a>
+        <a href="{% url 'student_list' %}" class="btn btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Roster</span>
+        </a>
+    </div>
+</div>
+
+<!-- Form Card -->
+<div class="card form-card">
+    <div class="card-header">
+        <h2><i class="fa-solid fa-pen-to-square text-primary"></i> Edit Information: {{ student.name }}</h2>
+    </div>
+
+    <div class="card-body">
+        <form method="POST" class="form">
+            {% csrf_token %}
+
+            <datalist id="course-suggestions">
+                <option value="Computer Science">
+                <option value="Information Technology">
+                <option value="Data Science">
+                <option value="Software Engineering">
+                <option value="Business Administration">
+                <option value="Electrical Engineering">
+                <option value="Mechanical Engineering">
+                <option value="Cyber Security">
+                <option value="Artificial Intelligence">
+            </datalist>
+
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div class="form-error">
+                    {% for error in field.errors %}
+                    <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div style="display: flex; gap: 12px; margin-top: 28px;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">
+                    <i class="fa-solid fa-check"></i> Save Changes
+                </button>
+                <a href="{% url 'student_list' %}" class="btn btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Attempting Test: {{ test.title }} | Student Portal{% endblock %}
+{% block header_title %}Online Test Simulator{% endblock %}
+
+{% block content %}
+<div class="page-header-banner">
+    <div class="page-header-title">
+        <h1>{{ test.title }}</h1>
+        <p>Course: <strong>{{ test.course }}</strong> | Questions: <strong>{{ questions.count }}</strong> | Passing Criteria: <strong>{{ test.passing_score }}%</strong></p>
+    </div>
+    <div class="page-actions">
+        <div style="background: var(--card-bg); border: 2px solid var(--primary); padding: 8px 18px; border-radius: var(--radius-md); font-weight: 800; font-size: 18px; color: var(--primary); display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-hourglass-half"></i> <span id="timerDisplay">00:00</span>
+        </div>
+    </div>
+</div>
+
+<div class="card form-card" style="max-width: 800px;">
+    <div class="card-header" style="background: linear-gradient(135deg, var(--sidebar-bg), #1e293b); color: white;">
+        <h2 style="color: white;"><i class="fa-solid fa-pen-to-square"></i> Answer All Questions Below</h2>
+    </div>
+
+    <div class="card-body">
+        <form method="POST" id="testForm">
+            {% csrf_token %}
+
+            {% for q in questions %}
+            <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; margin-bottom: 24px;">
+                <div style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 14px;">
+                    Question {{ forloop.counter }}: {{ q.question_text }}
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <label style="display: flex; align-items: center; gap: 10px; background: white; padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); cursor: pointer;">
+                        <input type="radio" name="question_{{ q.id }}" value="A" required>
+                        <span><strong>A)</strong> {{ q.option_a }}</span>
+                    </label>
+
+                    <label style="display: flex; align-items: center; gap: 10px; background: white; padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); cursor: pointer;">
+                        <input type="radio" name="question_{{ q.id }}" value="B">
+                        <span><strong>B)</strong> {{ q.option_b }}</span>
+                    </label>
+
+                    <label style="display: flex; align-items: center; gap: 10px; background: white; padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); cursor: pointer;">
+                        <input type="radio" name="question_{{ q.id }}" value="C">
+                        <span><strong>C)</strong> {{ q.option_c }}</span>
+                    </label>
+
+                    <label style="display: flex; align-items: center; gap: 10px; background: white; padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); cursor: pointer;">
+                        <input type="radio" name="question_{{ q.id }}" value="D">
+                        <span><strong>D)</strong> {{ q.option_d }}</span>
+                    </label>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div style="margin-top: 28px;">
+                <button type="submit" class="btn btn-success" style="width: 100%; padding: 16px; font-size: 16px;">
+                    <i class="fa-solid fa-paper-plane"></i> Submit Test Answers
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    let durationSeconds = {{ test.duration_minutes }} * 60;
+    const timerDisplay = document.getElementById('timerDisplay');
+    const testForm = document.getElementById('testForm');
+
+    const updateTimer = () => {
+        const mins = Math.floor(durationSeconds / 60);
+        const secs = durationSeconds % 60;
+        timerDisplay.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+        if (durationSeconds <= 0) {
+            clearInterval(timerInterval);
+            alert("Time is up! Submitting your test automatically.");
+            testForm.submit();
+        } else {
+            durationSeconds--;
+        }
+    };
+
+    updateTimer();
+    const timerInterval = setInterval(updateTimer, 1000);
+});
+</script>
+{% endblock %}

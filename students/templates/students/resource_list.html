@@ -1,0 +1,121 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Study Notes & Lectures | Student Portal{% endblock %}
+{% block header_title %}Study Notes & Video Lectures{% endblock %}
+
+{% block content %}
+<div class="page-header-banner">
+    <div class="page-header-title">
+        <h1>Study Notes & Lecture Hub</h1>
+        <p>Access downloadable notes documents, video lecture recordings, and assignment materials.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'add_resource' %}" class="btn btn-primary">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Upload Resource / Lecture</span>
+        </a>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom: 28px;">
+    <div class="filter-toolbar">
+        <form method="GET" class="search-form">
+            <div class="input-search-group">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input 
+                    type="text" 
+                    name="search" 
+                    placeholder="Search resources by title, course, or topic..." 
+                    class="form-control-search"
+                    value="{{ search }}">
+            </div>
+
+            {% if all_courses %}
+            <select name="course" class="form-select" onchange="this.form.submit()">
+                <option value="">All Courses</option>
+                {% for c in all_courses %}
+                <option value="{{ c }}" {% if selected_course == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+
+            <select name="type" class="form-select" onchange="this.form.submit()">
+                <option value="">All Resource Types</option>
+                <option value="Lecture Video" {% if selected_type == 'Lecture Video' %}selected{% endif %}>Lecture Video</option>
+                <option value="Notes Document" {% if selected_type == 'Notes Document' %}selected{% endif %}>Notes Document</option>
+                <option value="Assignment" {% if selected_type == 'Assignment' %}selected{% endif %}>Assignment</option>
+            </select>
+
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Search</button>
+
+            {% if search or selected_course or selected_type %}
+            <a href="{% url 'resource_list' %}" class="btn btn-secondary"><i class="fa-solid fa-xmark"></i> Clear Filters</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px;">
+    {% for res in resources %}
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="card-header" style="background: var(--bg-main);">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                {% if res.resource_type == 'Lecture Video' %}
+                <div style="width: 38px; height: 38px; border-radius: var(--radius-sm); background: var(--danger-bg); color: var(--danger); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="fa-solid fa-video"></i>
+                </div>
+                {% elif res.resource_type == 'Assignment' %}
+                <div style="width: 38px; height: 38px; border-radius: var(--radius-sm); background: var(--warning-bg); color: var(--warning); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="fa-solid fa-pen-ruler"></i>
+                </div>
+                {% else %}
+                <div style="width: 38px; height: 38px; border-radius: var(--radius-sm); background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="fa-solid fa-file-lines"></i>
+                </div>
+                {% endif %}
+                <div>
+                    <span class="badge badge-course" style="font-size: 11px;">{{ res.course }}</span>
+                    <span class="badge badge-id" style="font-size: 11px;">{{ res.resource_type }}</span>
+                </div>
+            </div>
+
+            {% if request.user.is_staff or request.user.is_superuser %}
+            <form action="{% url 'delete_resource' res.id %}" method="POST" onsubmit="return confirm('Delete this resource?')">
+                {% csrf_token %}
+                <button type="submit" style="background: none; border: none; color: var(--danger); cursor: pointer; font-size: 16px;">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
+        <div class="card-body" style="flex-grow: 1;">
+            <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 8px;">{{ res.title }}</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">
+                {% if res.description %}{{ res.description|truncatewords:20 }}{% else %}No description provided.{% endif %}
+            </p>
+            <div style="font-size: 11px; color: var(--text-muted);"><i class="fa-solid fa-calendar"></i> {{ res.created_at|date:"M d, Y" }}</div>
+        </div>
+
+        <div style="padding: 16px 24px; border-top: 1px solid var(--border-color); background: var(--bg-main);">
+            <a href="{{ res.content_link }}" target="_blank" class="btn btn-primary btn-sm" style="width: 100%;">
+                {% if res.resource_type == 'Lecture Video' %}
+                <i class="fa-solid fa-play"></i> Watch Lecture Video
+                {% else %}
+                <i class="fa-solid fa-download"></i> Access Document / Notes
+                {% endif %}
+            </a>
+        </div>
+    </div>
+    {% empty %}
+    <div style="grid-column: 1 / -1;">
+        <div class="card empty-state">
+            <i class="fa-solid fa-folder-open"></i>
+            <h3>No Study Resources Available</h3>
+            <p>Upload your first lecture video, notes document, or assignment.</p>
+            <a href="{% url 'add_resource' %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Add Resource</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

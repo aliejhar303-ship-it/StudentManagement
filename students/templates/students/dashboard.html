@@ -1,134 +1,315 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard | Student Management</title>
+{% extends 'students/base.html' %}
 
-    <style>
-        *{
-            margin:0;
-            padding:0;
-            box-sizing:border-box;
-            font-family:Arial, Helvetica, sans-serif;
-        }
+{% block title %}Dashboard | Student Management System{% endblock %}
+{% block header_title %}Analytics & Overview{% endblock %}
 
-        body{
-            background:#f4f6f9;
-        }
-
-        .navbar{
-            background:#007bff;
-            color:#fff;
-            padding:15px 30px;
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-        }
-
-        .navbar h2{
-            font-size:24px;
-        }
-
-        .logout{
-            color:#fff;
-            text-decoration:none;
-            background:#dc3545;
-            padding:10px 18px;
-            border-radius:5px;
-        }
-
-        .logout:hover{
-            background:#b02a37;
-        }
-
-        .container{
-            width:90%;
-            max-width:1000px;
-            margin:40px auto;
-        }
-
-        .card{
-            background:#fff;
-            padding:30px;
-            border-radius:10px;
-            box-shadow:0 5px 15px rgba(0,0,0,.1);
-            text-align:center;
-            margin-bottom:30px;
-        }
-
-        .card h3{
-            color:#555;
-            margin-bottom:10px;
-        }
-
-        .card h1{
-            color:#007bff;
-            font-size:48px;
-        }
-
-        .buttons{
-            display:flex;
-            justify-content:center;
-            gap:20px;
-            flex-wrap:wrap;
-        }
-
-        .btn{
-            text-decoration:none;
-            color:#fff;
-            padding:15px 30px;
-            border-radius:6px;
-            font-size:18px;
-        }
-
-        .green{
-            background:#28a745;
-        }
-
-        .blue{
-            background:#007bff;
-        }
-
-        .green:hover{
-            background:#218838;
-        }
-
-        .blue:hover{
-            background:#0056b3;
-        }
-    </style>
-</head>
-<body>
-
-<div class="navbar">
-    <h2>Student Management System</h2>
-
-    <a href="{% url 'logout' %}" class="logout">
-        Logout
-    </a>
+{% block content %}
+<div class="page-header-banner">
+    <div class="page-header-title">
+        <h1>
+            Dashboard Overview
+            {% if request.user.is_staff or request.user.is_superuser %}
+            <span class="badge badge-admin" style="font-size: 14px; margin-left: 8px; vertical-align: middle;">
+                <i class="fa-solid fa-crown"></i> Admin Master View
+            </span>
+            {% endif %}
+        </h1>
+        <p>
+            {% if request.user.is_staff or request.user.is_superuser %}
+            System Administrator Control Center. Viewing student analytics across all registered user accounts.
+            {% else %}
+            Welcome back, {{ request.user.username }}! Here is your personalized student database summary.
+            {% endif %}
+        </p>
+    </div>
+    <div class="page-actions">
+        <button type="button" class="btn btn-primary" id="openQuickAddBtn">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Quick Add Student</span>
+        </button>
+        <a href="{% url 'export_csv' %}" class="btn btn-secondary">
+            <i class="fa-solid fa-file-csv"></i>
+            <span>Export CSV</span>
+        </a>
+    </div>
 </div>
 
-<div class="container">
+<!-- Stat Cards Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-details">
+            <h3>{{ total_students }}</h3>
+            <p>{% if request.user.is_staff or request.user.is_superuser %}Total System Students{% else %}Total Enrolled Students{% endif %}</p>
+        </div>
+        <div class="stat-icon indigo">
+            <i class="fa-solid fa-user-graduate"></i>
+        </div>
+    </div>
 
+    <div class="stat-card">
+        <div class="stat-details">
+            <h3>{{ unique_courses }}</h3>
+            <p>Active Academic Courses</p>
+        </div>
+        <div class="stat-icon emerald">
+            <i class="fa-solid fa-book-open"></i>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-details">
+            <h3>{{ avg_age }} <span style="font-size: 14px; font-weight: 500;">yrs</span></h3>
+            <p>Average Student Age</p>
+        </div>
+        <div class="stat-icon sky">
+            <i class="fa-solid fa-calculator"></i>
+        </div>
+    </div>
+
+    {% if request.user.is_staff or request.user.is_superuser %}
+    <div class="stat-card">
+        <div class="stat-details">
+            <h3>{{ total_users_count }}</h3>
+            <p>Registered User Accounts</p>
+        </div>
+        <div class="stat-icon purple">
+            <i class="fa-solid fa-users-gear"></i>
+        </div>
+    </div>
+    {% else %}
+    <div class="stat-card">
+        <div class="stat-details">
+            <h3>Active</h3>
+            <p>Database Connection</p>
+        </div>
+        <div class="stat-icon emerald">
+            <i class="fa-solid fa-server"></i>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Course Summary Cards Grid -->
+{% if course_summary %}
+<div style="margin-bottom: 24px;">
+    <div style="font-size: 14px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 12px;">
+        <i class="fa-solid fa-layer-group"></i> Course Distribution Shortcuts
+    </div>
+    <div class="course-summary-grid">
+        {% for cs in course_summary %}
+        <a href="{% url 'student_list' %}?course={{ cs.course }}" class="course-card">
+            <div class="course-card-title">{{ cs.course }}</div>
+            <span class="badge badge-course">{{ cs.total }} students</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Dual Analytics Charts Grid -->
+<div class="dashboard-grid">
+    <!-- Course Distribution Chart Card -->
     <div class="card">
-        <h3>Total Students</h3>
-        <h1>{{ total_students }}</h1>
+        <div class="card-header">
+            <h2><i class="fa-solid fa-chart-pie text-primary"></i> Course Distribution</h2>
+        </div>
+        <div class="card-body">
+            {% if total_students > 0 %}
+                <canvas id="courseChart" height="240"></canvas>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <h3>No Data Available</h3>
+                    <p>Add your first student to generate course analytics graphs.</p>
+                </div>
+            {% endif %}
+        </div>
     </div>
 
-    <div class="buttons">
-
-        <a href="{% url 'add_student' %}" class="btn green">
-            ➕ Add Student
-        </a>
-
-        <a href="{% url 'student_list' %}" class="btn blue">
-            👨‍🎓 View Students
-        </a>
-
+    <!-- Age Demographics Bar Chart Card -->
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-chart-column text-success"></i> Age Demographics</h2>
+        </div>
+        <div class="card-body">
+            {% if total_students > 0 %}
+                <canvas id="ageChart" height="240"></canvas>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <h3>No Data Available</h3>
+                    <p>Add students to analyze age distribution.</p>
+                </div>
+            {% endif %}
+        </div>
     </div>
-
 </div>
 
-</body>
-</html>
+<!-- Recent Registrations Table -->
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fa-solid fa-clock-rotate-left"></i> Recently Added Students</h2>
+        <a href="{% url 'student_list' %}" class="btn btn-secondary btn-sm">View All Directory</a>
+    </div>
+    <div class="table-responsive">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Course</th>
+                    <th>Phone</th>
+                    {% if request.user.is_staff or request.user.is_superuser %}
+                    <th>Owner User</th>
+                    {% endif %}
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in recent_students %}
+                <tr>
+                    <td>
+                        <div class="student-name-cell">
+                            <div class="student-avatar">
+                                {{ student.name|make_list|first|upper }}
+                            </div>
+                            <span>{{ student.name }}</span>
+                        </div>
+                    </td>
+                    <td><span class="badge badge-course"><i class="fa-solid fa-book"></i> {{ student.course }}</span></td>
+                    <td>{{ student.phone }}</td>
+                    {% if request.user.is_staff or request.user.is_superuser %}
+                    <td><span class="badge badge-user"><i class="fa-solid fa-user"></i> {{ student.user.username }}</span></td>
+                    {% endif %}
+                    <td style="text-align: right;">
+                        <a href="{% url 'student_detail' student.id %}" class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-eye"></i> View Profile
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state" style="padding: 24px;">
+                            <p>No students enrolled yet.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Quick Add Student Modal -->
+<div class="modal-overlay" id="quickAddModalOverlay">
+    <div class="modal-card" style="max-width: 580px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px;">
+            <h3 style="margin: 0; font-size: 20px;"><i class="fa-solid fa-user-plus text-primary"></i> Quick Add Student</h3>
+            <button type="button" id="closeQuickAddBtn" style="background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted);">&times;</button>
+        </div>
+
+        <form method="POST" action="{% url 'add_student' %}">
+            {% csrf_token %}
+
+            <datalist id="course-suggestions">
+                <option value="Computer Science">
+                <option value="Information Technology">
+                <option value="Data Science">
+                <option value="Software Engineering">
+                <option value="Business Administration">
+            </datalist>
+
+            {% for field in quick_form %}
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label for="{{ field.id_for_label }}" style="font-size: 13px;">{{ field.label }}</label>
+                {{ field }}
+            </div>
+            {% endfor %}
+
+            <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px;">
+                <button type="button" class="btn btn-secondary" onclick="document.getElementById('quickAddModalOverlay').classList.remove('active')">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Student</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if total_students > 0 %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Chart 1: Course Breakdown
+    const ctxCourse = document.getElementById('courseChart');
+    if (ctxCourse) {
+        new Chart(ctxCourse, {
+            type: 'doughnut',
+            data: {
+                labels: {{ course_labels_json|safe }},
+                datasets: [{
+                    data: {{ course_data_json|safe }},
+                    backgroundColor: [
+                        '#4f46e5',
+                        '#10b981',
+                        '#0284c7',
+                        '#f59e0b',
+                        '#ec4899',
+                        '#8b5cf6'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 },
+                            usePointStyle: true,
+                            padding: 12
+                        }
+                    }
+                },
+                cutout: '60%'
+            }
+        });
+    }
+
+    // Chart 2: Age Demographics Bar Chart
+    const ctxAge = document.getElementById('ageChart');
+    if (ctxAge) {
+        new Chart(ctxAge, {
+            type: 'bar',
+            data: {
+                labels: {{ age_labels_json|safe }},
+                datasets: [{
+                    label: 'Students Count',
+                    data: {{ age_data_json|safe }},
+                    backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                    borderColor: '#10b981',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Online Practice Tests | Student Portal{% endblock %}
+{% block header_title %}Online Tests & Quiz Simulator{% endblock %}
+
+{% block content %}
+<div class="page-header-banner">
+    <div class="page-header-title">
+        <h1>Online Tests & Quizzes</h1>
+        <p>Attempt course-wise practice tests with automated scoring and instant performance analytics.</p>
+    </div>
+    <div class="page-actions">
+        {% if request.user.is_staff or request.user.is_superuser %}
+        <a href="{% url 'create_test' %}" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i>
+            <span>Create New Test (Admin)</span>
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Tests List Section -->
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; margin-bottom: 32px;">
+    {% for test in tests %}
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="card-header" style="background: var(--bg-main);">
+            <div>
+                <span class="badge badge-course"><i class="fa-solid fa-book"></i> {{ test.course }}</span>
+            </div>
+            {% if request.user.is_staff or request.user.is_superuser %}
+            <a href="{% url 'add_test_questions' test.id %}" class="btn btn-secondary btn-sm" title="Manage Test Questions">
+                <i class="fa-solid fa-gear"></i> Questions ({{ test.question_count }})
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="card-body">
+            <h3 style="font-size: 18px; font-weight: 800; color: var(--text-main); margin-bottom: 12px;">{{ test.title }}</h3>
+            
+            <div style="display: flex; gap: 16px; font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+                <div><i class="fa-solid fa-list-ol text-primary"></i> {{ test.question_count }} Questions</div>
+                <div><i class="fa-solid fa-clock text-warning"></i> {{ test.duration_minutes }} Mins</div>
+                <div><i class="fa-solid fa-circle-check text-success"></i> {{ test.passing_score }}% Pass Threshold</div>
+            </div>
+        </div>
+
+        <div style="padding: 16px 24px; border-top: 1px solid var(--border-color); background: var(--bg-main);">
+            {% if test.question_count > 0 %}
+            <a href="{% url 'take_test' test.id %}" class="btn btn-success" style="width: 100%;">
+                <i class="fa-solid fa-pen-to-square"></i> Attempt Online Test
+            </a>
+            {% else %}
+            <button class="btn btn-secondary" disabled style="width: 100%; opacity: 0.6;">
+                No Questions Added Yet
+            </button>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div style="grid-column: 1 / -1;">
+        <div class="card empty-state">
+            <i class="fa-solid fa-file-signature"></i>
+            <h3>No Online Tests Available</h3>
+            <p>Check back later or ask your instructor to create practice tests.</p>
+            {% if request.user.is_staff or request.user.is_superuser %}
+            <a href="{% url 'create_test' %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Create Online Test</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Previous Test Submissions History -->
+{% if user_submissions %}
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fa-solid fa-clock-rotate-left text-primary"></i> Your Recent Test Scorecards</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Test Name</th>
+                    <th>Score</th>
+                    <th>Percentage</th>
+                    <th>Status</th>
+                    <th>Date Attempted</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in user_submissions %}
+                <tr>
+                    <td><strong>{{ sub.test.title }}</strong></td>
+                    <td>{{ sub.score }} / {{ sub.total_questions }}</td>
+                    <td><strong>{{ sub.percentage }}%</strong></td>
+                    <td>
+                        {% if sub.passed %}
+                        <span class="badge" style="background: var(--success-bg); color: var(--success);"><i class="fa-solid fa-circle-check"></i> PASSED</span>
+                        {% else %}
+                        <span class="badge" style="background: var(--danger-bg); color: var(--danger);"><i class="fa-solid fa-circle-xmark"></i> FAILED</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ sub.submitted_at|date:"M d, Y - H:i" }}</td>
+                    <td style="text-align: right;">
+                        <a href="{% url 'take_test' sub.test.id %}" class="btn btn-secondary btn-sm">Retake</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

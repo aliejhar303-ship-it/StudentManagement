@@ -1,0 +1,49 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Add Staff Member | Admin Portal{% endblock %}
+{% block header_title %}Staff Enrollment{% endblock %}
+
+{% block content %}
+<div class="page-header-banner">
+    <div class="page-header-title">
+        <h1>Add New Staff Member</h1>
+        <p>Enter staff profile and compensation details for institutional payroll.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'staff_list' %}" class="btn btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i> Back to Staff Directory
+        </a>
+    </div>
+</div>
+
+<div class="card form-card">
+    <div class="card-header">
+        <h2><i class="fa-solid fa-user-shield text-primary"></i> Staff Profile & Salary Details</h2>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div class="form-error">
+                    {% for error in field.errors %}
+                    <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div style="display: flex; gap: 12px; margin-top: 28px;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Staff Record
+                </button>
+                <a href="{% url 'staff_list' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

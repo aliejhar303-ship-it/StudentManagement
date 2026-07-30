@@ -1,0 +1,74 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Test Results - {{ test.title }} | Student Portal{% endblock %}
+{% block header_title %}Test Results & Scorecard{% endblock %}
+
+{% block content %}
+<div class="page-header-banner">
+    <div class="page-header-title">
+        <h1>Test Results Scorecard</h1>
+        <p>Performance summary for {{ test.title }}.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'test_list' %}" class="btn btn-secondary">
+            <i class="fa-solid fa-list"></i> Back to Online Tests
+        </a>
+    </div>
+</div>
+
+<div class="card form-card" style="max-width: 600px; text-align: center;">
+    <div class="card-header" style="{% if submission.passed %}background: linear-gradient(135deg, #10b981, #059669);{% else %}background: linear-gradient(135deg, #f43f5e, #e11d48);{% endif %} color: white; padding: 40px 24px; display: block;">
+        <div style="font-size: 54px; margin-bottom: 12px;">
+            {% if submission.passed %}
+            <i class="fa-solid fa-circle-check"></i>
+            {% else %}
+            <i class="fa-solid fa-circle-xmark"></i>
+            {% endif %}
+        </div>
+        <h2 style="color: white; font-size: 28px; font-weight: 800; margin-bottom: 4px;">
+            {% if submission.passed %}CONGRATULATIONS!{% else %}TEST FAILED{% endif %}
+        </h2>
+        <p style="font-size: 15px; opacity: 0.9;">
+            {% if submission.passed %}
+            You successfully passed {{ test.title }}!
+            {% else %}
+            You did not reach the passing threshold of {{ test.passing_score }}%.
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="card-body" style="padding: 36px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 32px;">
+            <div style="background: var(--bg-main); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Score</div>
+                <div style="font-size: 24px; font-weight: 800; color: var(--text-main); margin-top: 4px;">
+                    {{ submission.score }} / {{ submission.total_questions }}
+                </div>
+            </div>
+
+            <div style="background: var(--bg-main); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Percentage</div>
+                <div style="font-size: 24px; font-weight: 800; color: {% if submission.passed %}var(--success){% else %}var(--danger){% endif %}; margin-top: 4px;">
+                    {{ submission.percentage }}%
+                </div>
+            </div>
+
+            <div style="background: var(--bg-main); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Status</div>
+                <div style="font-size: 18px; font-weight: 800; color: {% if submission.passed %}var(--success){% else %}var(--danger){% endif %}; margin-top: 8px;">
+                    {% if submission.passed %}PASSED{% else %}FAILED{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <a href="{% url 'take_test' test.id %}" class="btn btn-primary">
+                <i class="fa-solid fa-rotate-right"></i> Retake Test
+            </a>
+            <a href="{% url 'test_list' %}" class="btn btn-secondary">
+                View All Tests
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

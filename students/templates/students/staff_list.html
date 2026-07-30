@@ -1,0 +1,136 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Staff & Payroll Management | Admin Portal{% endblock %}
+{% block header_title %}Staff & Payroll (Admin Only){% endblock %}
+
+{% block content %}
+<div class="page-header-banner">
+    <div class="page-header-title">
+        <h1>
+            Staff & Payroll Management
+            <span class="badge badge-admin" style="font-size: 14px; vertical-align: middle; margin-left: 8px;">
+                <i class="fa-solid fa-crown"></i> Admin Restricted
+            </span>
+        </h1>
+        <p>Manage faculty members, designations, contact info, and monthly payroll compensation.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'add_staff' %}" class="btn btn-primary">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Add Staff Member</span>
+        </a>
+    </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-details">
+            <h3>{{ total_staff }}</h3>
+            <p>Total Faculty & Staff</p>
+        </div>
+        <div class="stat-icon indigo">
+            <i class="fa-solid fa-id-card"></i>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-details">
+            <h3>₹{{ total_payroll|floatformat:2 }}</h3>
+            <p>Total Monthly Payroll</p>
+        </div>
+        <div class="stat-icon emerald">
+            <i class="fa-solid fa-indian-rupee-sign"></i>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-details">
+            <h3>{{ total_departments }}</h3>
+            <p>Active Departments</p>
+        </div>
+        <div class="stat-icon sky">
+            <i class="fa-solid fa-building"></i>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="filter-toolbar">
+        <form method="GET" class="search-form">
+            <div class="input-search-group">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input 
+                    type="text" 
+                    name="search" 
+                    placeholder="Search staff by name, designation, or department..." 
+                    class="form-control-search"
+                    value="{{ search }}">
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Search</button>
+            {% if search %}
+            <a href="{% url 'staff_list' %}" class="btn btn-secondary"><i class="fa-solid fa-xmark"></i> Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Staff Name</th>
+                    <th>Designation</th>
+                    <th>Department</th>
+                    <th>Contact Phone</th>
+                    <th>Email Address</th>
+                    <th>Monthly Salary</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in staff_members %}
+                <tr>
+                    <td>
+                        <div class="student-name-cell">
+                            <div class="student-avatar" style="background: linear-gradient(135deg, #0284c7, #0369a1);">
+                                {{ member.name|make_list|first|upper }}
+                            </div>
+                            <span>{{ member.name }}</span>
+                        </div>
+                    </td>
+                    <td><span class="badge badge-course">{{ member.designation }}</span></td>
+                    <td><i class="fa-solid fa-building text-muted" style="font-size: 12px; margin-right: 4px;"></i> {{ member.department }}</td>
+                    <td>{{ member.phone }}</td>
+                    <td>{{ member.email }}</td>
+                    <td><strong style="color: var(--success); font-size: 15px;">₹{{ member.salary }}</strong></td>
+                    <td style="text-align: right;">
+                        <div style="display: inline-flex; gap: 6px;">
+                            <a href="{% url 'edit_staff' member.id %}" class="btn btn-secondary btn-sm btn-icon text-primary" title="Edit Staff Record">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <form action="{% url 'delete_staff' member.id %}" method="POST" style="display: inline;" onsubmit="return confirm('Delete staff record for {{ member.name|escapejs }}?')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary btn-sm btn-icon text-danger" title="Delete Staff">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-id-card"></i>
+                            <h3>No Staff Members Added</h3>
+                            <p>Get started by adding staff members and salary details to the payroll system.</p>
+                            <a href="{% url 'add_staff' %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Add Staff Member</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

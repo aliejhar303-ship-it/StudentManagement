@@ -1,108 +1,78 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | Student Management</title>
+    <title>Login | Student Management System</title>
 
-    <style>
-        *{
-            margin:0;
-            padding:0;
-            box-sizing:border-box;
-            font-family:Arial,Helvetica,sans-serif;
-        }
-
-        body{
-            background:#f4f6f9;
-            display:flex;
-            justify-content:center;
-            align-items:center;
-            height:100vh;
-        }
-
-        .login-box{
-            width:380px;
-            background:#fff;
-            padding:35px;
-            border-radius:10px;
-            box-shadow:0 10px 25px rgba(0,0,0,.15);
-        }
-
-        h2{
-            text-align:center;
-            margin-bottom:25px;
-            color:#333;
-        }
-
-        input{
-            width:100%;
-            padding:12px;
-            margin:10px 0;
-            border:1px solid #ccc;
-            border-radius:5px;
-            font-size:16px;
-        }
-
-        button{
-            width:100%;
-            padding:12px;
-            background:#007bff;
-            color:white;
-            border:none;
-            border-radius:5px;
-            font-size:17px;
-            cursor:pointer;
-            margin-top:10px;
-        }
-
-        button:hover{
-            background:#0056b3;
-        }
-
-        p{
-            text-align:center;
-            margin-top:15px;
-        }
-
-        a{
-            text-decoration:none;
-            color:#007bff;
-        }
-
-        .error{
-            color:red;
-            text-align:center;
-            margin-bottom:10px;
-        }
-    </style>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Custom CSS Design System -->
+    <link rel="stylesheet" href="{% static 'students/css/style.css' %}">
 </head>
 <body>
 
-<div class="login-box">
-
-    <h2>Student Management Login</h2>
-
-    {% if error %}
-        <p class="error">{{ error }}</p>
+    <!-- Messages Container -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %}"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
     {% endif %}
 
-    <form method="POST">
-        {% csrf_token %}
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-brand-logo">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <h1>Welcome Back</h1>
+                <p>Sign in to access your student management portal</p>
+            </div>
 
-        <input type="text" name="username" placeholder="Username" required>
+            {% if error %}
+            <div class="alert alert-error" style="margin-bottom: 20px; animation: none; position: static;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
 
-        <input type="password" name="password" placeholder="Password" required>
+            <form method="POST">
+                {% csrf_token %}
 
-        <button type="submit">Login</button>
-    </form>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div style="position: relative;">
+                        <input type="text" id="username" name="username" class="form-control" placeholder="Enter your username" required style="padding-left: 42px;">
+                        <i class="fa-solid fa-user" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                    </div>
+                </div>
 
-    <p>
-        Don't have an account?
-        <a href="{% url 'register' %}">Register</a>
-    </p>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div style="position: relative;">
+                        <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required style="padding-left: 42px;">
+                        <i class="fa-solid fa-lock" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                    </div>
+                </div>
 
-</div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px; margin-top: 10px; font-size: 15px;">
+                    <i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal
+                </button>
+            </form>
 
+            <div class="auth-footer-text">
+                Don't have an administrator account? <a href="{% url 'register' %}">Create Account</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'students/js/main.js' %}"></script>
 </body>
 </html>
